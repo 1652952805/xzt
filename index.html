@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>操作系统随机刷题30题</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Microsoft Yahei", sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fa;
+      padding: 40px 20px;
+    }
+
+    .wrap {
+      max-width: 850px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 2px 15px #e2e8f0;
+    }
+
+    .top-info {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 25px;
+      font-size: 16px;
+      color: #333;
+    }
+
+    .question-box {
+      font-size: 17px;
+      line-height: 1.7;
+      margin-bottom: 25px;
+      min-height: 80px;
+    }
+
+    .options {
+      margin-bottom: 30px;
+    }
+
+    .opt-item {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border: 1px solid #dde2eb;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .opt-item:hover {
+      background: #f0f6ff;
+    }
+
+    .opt-item.selected {
+      background: #d7e7ff;
+      border-color: #4080ff;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    #submitBtn {
+      background: #4080ff;
+      color: #fff;
+    }
+
+    #nextBtn {
+      background: #666;
+      color: #fff;
+    }
+
+    #nextBtn:disabled {
+      background: #b4b4b4;
+      cursor: not-allowed;
+    }
+
+    .result-tip {
+      padding: 12px 16px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .right {
+      background: #e6f7e9;
+      color: #009432;
+      border: 1px solid #73d187;
+    }
+
+    .wrong {
+      background: #ffeaea;
+      color: #e53935;
+      border: 1px solid #ff9898;
+    }
+
+    .error-book {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #eee;
+      display: none;
+    }
+
+    .error-book h3 {
+      margin-bottom: 15px;
+      color: #d83030;
+    }
+
+    .error-item {
+      padding: 10px;
+      border-bottom: 1px solid #f1f1f1;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    #restartBtn {
+      margin-top: 20px;
+      background: #222;
+      color: #fff;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="top-info">
+      <span>当前题目：<span id="curNum">1</span>/30</span>
+      <span>已答对：<span id="rightCnt">0</span> 题</span>
+    </div>
+    <div class="question-box" id="qText"></div>
+    <div class="options" id="optBox"></div>
+    <div class="result-tip" id="tipBox"></div>
+    <div class="btn-group">
+      <button id="submitBtn">提交答案</button>
+      <button id="nextBtn" disabled>下一题</button>
+    </div>
+    <div class="error-book" id="errorBox">
+      <h3>📖 错题本</h3>
+      <div id="errorList"></div>
+      <button id="restartBtn">重新开始刷题</button>
+    </div>
+  </div>
+
+  <script>
+    // 完整题库 完全沿用你提供的题目与标准答案
+    const allQuestion = [
+      { q: "1、计算机操作系统的功能是", opt: ["A．把源程序代码转换为目标代码", "B．实现计算机用户之间的相互交流", "C．完成计算机硬件与软件之间的转换", "D．控制、管理计算机系统的资源和程序的执行"], ans: "D" },
+      { q: "6、从用户的观点看，操作系统是", opt: ["A．用户与计算机之间的接口", "B．控制和管理计算机资源的软件", "C．合理地组织计算机工作流程的软件", "D．由若干层次的程序按一定的结构组成的有机体"], ans: "A" },
+      { q: "10、操作系统的最主要设计目标是", opt: ["A．方便性和有效性", "B．方便性和可扩展性", "C．有效性和可扩展性", "D．有效性和开放性"], ans: "A" },
+      { q: "12、操作系统是对（）进行管理的软件", opt: ["A．系统软件", "B．系统硬件", "C．计算机资源", "D．计算机程序"], ans: "C" },
+      { q: "15、有甲、乙两道算题，每道需执行1小时（其中处理器的工作时间为12分钟）。若它们在多道系统中执行，甲、乙两道题总共需执行80分钟，则处理器的利用率为", opt: ["A．50%", "B．40%", "C．30%", "D．20%"], ans: "C" },
+      { q: "20、分时操作系统的特点是", opt: ["A．交互性、同时性(多路性)、独立性、及时性", "B．可靠性、交互性、独立性、及时性", "C．可靠性、交互性、独立性、及时性", "D．交互性、同时性(多路性)、独立性、动态性"], ans: "A" },
+      { q: "24、在下列性质中，哪一个不是分时系统的特征", opt: ["A．多路性", "B．交互性", "C．独占性", "D．成批性"], ans: "D" },
+      { q: "32、操作系统的功能是进行处理机管理、（）管理、设备管理、文件管理和作业管理等", opt: ["A．进程", "B．存储器", "C．硬件", "D．软件"], ans: "B" },
+      { q: "33、下列管理功能中，（）不属于操作系统的功能", opt: ["A．处理器管理", "B．软件管理", "C．作业管理", "D．设备管理"], ans: "B" },
+      { q: "36、特权指令（）执行", opt: ["A．只能在目态下", "B．只能在管态下", "C．在目态或管态下均能", "D．在目态或管态下均不能"], ans: "B" },
+      { q: "41、计算机系统中设置的访管指令，（）执行", opt: ["A．只能在目态", "B．只能在管态", "C．既可在目态又可在管态", "D．在目态和管态下都不能"], ans: "C" },
+      { q: "49、有关原语的说法中，（）是正确的", opt: ["A．原语是不可中断执行的用户过程", "B．原语是不可中断执行的操作系统过程", "C．原语是可中断执行的用户过程", "D．原语是可中断执行的操作系统过程"], ans: "B" },
+      { q: "50、原语应是", opt: ["A．操作系统中的一个函数", "B．操作系统中的一个过程", "C．操作系统中的一个执行不可中断的过程", "D．操作系统中的一个执行可中断的函数"], ans: "C" },
+      { q: "3进程和程序的本质区别是", opt: ["A．存储在内存和外存", "B．顺序和非顺序执行机器指令", "C．分时使用和独占使用计算机资源", "D．动态和静态特征"], ans: "D" },
+      { q: "4下列的进程状态变化中，（）的变化是不可能发生的", opt: ["A．运行→就绪", "B．运行→等待", "C．等待→运行", "D．等待→就绪"], ans: "C" },
+      { q: "7某进程所要求的一次打印输出结束，该进程被唤醒，其进程状态将从", opt: ["A．就绪状态到运行状态", "B．等待状态到就绪状态", "C．运行状态到等待状态", "D．运行状态到就绪状态"], ans: "B" },
+      { q: "9某个进程从等待状态进入就绪状态可能是由于", opt: ["A．现运行进程执行了启动I/O指令", "B．现运行进程执行了P操作", "C．现运行进程执行了V操作", "D．现运行进程时间片用完"], ans: "C" },
+      { q: "10采用多道程序设计能", opt: ["A．增加平均周转时间", "B．发挥并提高并行工作能力", "C．缩短每道程序的执行时间", "D．降低对处理器调度的要求"], ans: "B" },
+      { q: "15并发性是指若干事件在（）发生", opt: ["A．同一时刻", "B．同一时间间隔内", "C．不同时刻", "D．不同时间间隔内"], ans: "B" },
+      { q: "19在下述进程状态的转换中，（）是不可能的", opt: ["A．运行态→就绪态", "B．运行态→等待态", "C．等待态→就绪态", "D．就绪态→等待态"], ans: "D" },
+      { q: "21多道程序设计能充分发挥（）之间的并行工作能力", opt: ["A．CPU与外设", "B．进程与进程", "C．内存与进程", "D．内存与外设"], ans: "A" },
+      { q: "27操作系统中，资源分配的基本单位是", opt: ["A．进程", "B．线程", "C．作业", "D．程序"], ans: "A" },
+      { q: "32进程之间的制约关系可以归结为", opt: ["A．同步与互斥", "B．并发与异步", "C．同步与并发", "D．同步与异步"], ans: "A" },
+      { q: "34两个进程合作完成一个任务，在并发执行中，一个进程要等待其合作伙伴发来消息，或者建立某个条件后再向前执行，这种关系称为进程间的", opt: ["A．同步", "B．互斥", "C．竞争", "D．合作"], ans: "A" },
+      { q: "48在有m个进程的系统中出现死锁时，死锁进程的个数k应满足的条件是", opt: ["A．k≥2", "B．1＜k＜m", "C．1＜k≤m", "D．k≥1"], ans: "B" },
+      { q: "49如果单CPU系统中有n个并发进程，则就绪队列中进程个数最多可达（）个", opt: ["A．n", "B．n-1", "C．n-2", "D．1"], ans: "B" },
+      { q: "53信箱通信是一种（）通信方式", opt: ["A．直接", "B．间接", "C．低级", "D．信号量"], ans: "B" },
+      { q: "54如下选项中，不能用于进程间通信的是", opt: ["A．消息", "B．信件", "C．信号量", "D．口令"], ans: "D" },
+      { q: "60下列关于进程和线程的叙述中，正确的是", opt: ["A．不管系统是否支持线程，进程都是资源分配的基本单位", "B．线程是资源分配的基本单位，进程是调度的基本单位", "C．系统级线程和用户级线程的切换都需要内核的支持", "D．同一进程的各个线程拥有各自不同的地址空间"], ans: "A" },
+      { q: "8下列算法中，操作系统用于作业调度的算法是", opt: ["A．先来先服务算法", "B．先进先出算法", "C．最先适应算法", "D．时间片轮转算法"], ans: "A" },
+      { q: "12作业调度程序从（）状态的队列中选取适当的作业投入运行", opt: ["A．就绪", "B．提交", "C．等待", "D．后备"], ans: "D" },
+      { q: "18一种既有利于短小作业又兼顾到长作业的作业调度算法是", opt: ["A．先来先服务", "B．轮转", "C．最高响应比优先", "D．均衡调度"], ans: "C" },
+      { q: "20设有三个作业J1、J2、J3，到达时间J1:8:00执行2h；J2:8:45执行1h；J3:9:30执行0.25h，单道短作业优先执行次序是", opt: ["A．J3,J2,J1", "B．J1,J2,J3", "C．J1,J3,J2", "D．J3,J1,J2"], ans: "C" },
+      { q: "26进程调度的关键问题是", opt: ["A．内存的分配", "B．时间片的确定", "C．调度算法的确定", "D．I/O设备的分配"], ans: "C" },
+      { q: "32有关产生死锁的叙述中，正确的是", opt: ["A．V操作可能引起死锁", "B．P操作不会引起死锁", "C．PV操作使用得当不会引起死锁", "D．以上说法均不正确"], ans: "D" },
+      { q: "33有关死锁的论述中，（）是正确的", opt: ["A．系统中仅有一个进程进入了死锁状态", "B．多个进程由于竞争CPU而进入死锁", "C．多个进程由于竞争互斥使用的资源又互不相让而进入死锁", "D．由于进程调用V操作而造成死锁"], ans: "C" },
+      { q: "37在解决死锁问题的方法中，属于“死锁避免”策略的是", opt: ["A．银行家算法", "B．死锁检测算法", "C．资源有序分配法", "D．资源分配图化简法"], ans: "A" },
+      { q: "38对资源采用按序分配策略能达到（）的目的", opt: ["A．防止死锁", "B．避免死锁", "C．检测死锁", "D．解除死锁"], ans: "A" },
+      { q: "43系统中有4个并发进程，都需要某类资源3个。该类资源最少为（）个时，不会死锁", opt: ["A．9", "B．10", "C．11", "D．12"], ans: "A" },
+      { q: "52、S为死锁状态的充要条件是（），该充要条件称为死锁定理", opt: ["A．当且仅当S状态的资源分配图是可完全简化的", "B．当且仅当S状态的资源转换图是不可完全简化的", "C．当且仅当S状态的资源分配图是不可完全简化的", "D．当且仅当S状态的资源转换图是可完全简化的"], ans: "C" },
+      { q: "1动态重定位是在（）完成的", opt: ["A．作业执行前集中一次", "B．作业执行过程中集中一次", "C．作业执行过程中", "D．作业执行过程中由用户"], ans: "C" },
+      { q: "4把目标程序中的逻辑地址转换成主存空间的物理地址称为", opt: ["A．存储分配", "B．地址重定位", "C．地址保护", "D．程序移动"], ans: "B" },
+      { q: "9在下述存储管理方案中，（）管理方式要求作业的逻辑地址与占有主存的存储区域都是连续的", opt: ["A．段页式", "B．页式", "C．段式", "D．可变分区"], ans: "D" },
+      { q: "11在可变分区分配方案中，空闲区表按空闲区长度递减顺序排列适合于（）算法", opt: ["A．最坏适应算法", "B．最先适应算法", "C．最优适应算法", "D．首次循环适应算法"], ans: "A" },
+      { q: "20页式存储管理中，读快表失败时，取指令或操作数要读（）次主存", opt: ["A．1", "B．2", "C．3", "D．4"], ans: "B" },
+      { q: "22分页式存储管理中，地址转换工作是由（）完成的", opt: ["A．硬件", "B．操作系统", "C．用户程序", "D．装入程序"], ans: "A" },
+      { q: "27很好地解决了“零头”（碎片）问题的存储管理方法是", opt: ["A．页式存储管理", "B．段式存储管理", "C．可变分区存储管理", "D．可重定位分区存储管理"], ans: "A" },
+      { q: "30在段式存储管理中，", opt: ["A．以段为单位分配，每一段是一个连续存储区", "B．段与段之间必定不连续", "C．段与段之间必定连续", "D．每段是等长的"], ans: "A" },
+      { q: "31在段式存储管理地址转换时，段内地址大于段表该段长度则发生", opt: ["A．缺页中断", "B．溢出中断", "C．硬件故障中断", "D．地址越界中断"], ans: "D" },
+      { q: "36采用段页式存储管理，CPU中应设置（）寄存器", opt: ["A．段表和页表控制", "B．段表控制", "C．页表控制", "D．界地址"], ans: "A" },
+      { q: "37段页式内存地址分为段号、段内页号、页内地址三部分，是（）地址", opt: ["A．但仍是线性", "B．但仍是二维", "C．故是三维", "D．从而成为四维"], ans: "B" },
+      { q: "43下列存储管理方式中，不要求作业全部装入且不要求连续内存的是", opt: ["A．固定分区存储管理", "B．可变分区存储管理", "C．页式存储管理", "D．请求页式存储管理"], ans: "D" },
+      { q: "44虚拟存储实现页面淘汰的原因是", opt: ["A．产生缺页中断时内存中没有空闲块", "B．内存空间太大", "C．页面换出、换入太频繁", "D．进程要被封锁"], ans: "A" },
+      { q: "49系统“抖动”现象由（）引起", opt: ["A．页面置换算法选择不当", "B．交换的信息量过大", "C．内存容量不足", "D．请求页式管理方案"], ans: "A" },
+      { q: "50虚拟存储管理系统的理论基础是程序的（）原理", opt: ["A．局部性", "B．全局性", "C．动态性", "D．虚拟性"], ans: "A" },
+      { q: "51操作系统中，（）是以时间换取空间的技术", opt: ["A．假脱机技术", "B．虚拟存储器", "C．中断技术", "D．通道技术"], ans: "B" },
+      { q: "2输入输出操作完成或出错时，形成（）等候CPU处理", opt: ["A．硬件故障中断", "B．程序中断", "C．外部中断", "D．I／O中断"], ans: "D" },
+      { q: "4硬件采用中断和通道技术，使得", opt: ["A．CPU与外设能紧密结合", "B．CPU与外设能并行工作", "C．CPU速度提高", "D．外设速度提高"], ans: "B" },
+      { q: "7多个进程同时处理输入输出，最好使用（）缓冲技术", opt: ["A．单缓冲区", "B．双缓冲区", "C．多缓冲区环", "D．缓冲池"], ans: "D" },
+      { q: "11、SPOOLing系统克服了（）利用率低的缺点", opt: ["A．共享设备", "B．独占设备", "C．主存储器", "D．虚拟设备"], ans: "B" },
+      { q: "13SPOOLing技术实质是将（）转化为共享设备", opt: ["A．临界设备", "B．虚拟设备", "C．脱机设备", "D．块设备"], ans: "A" },
+      { q: "16下列设备管理叙述错误的是", opt: ["A．所有外围设备启动由系统统一做", "B．通道I/O中断由设备管理处理", "C．通道程序存放在主存", "D．用户给出设备号是绝对号"], ans: "D" },
+      { q: "18I/O四层软件，不属于设备驱动程序工作的是", opt: ["A．向设备寄存器写命令", "B．检查用户是否有权使用设备", "C．将二进制整数转换成ASCII码以便打印", "D．解释I/O请求转为硬件操作"], ans: "C" },
+      { q: "21I/O子系统四层层次正确顺序", opt: ["A．用户级I/O软件、设备无关软件、设备驱动程序、中断处理程序", "B．用户级I/O软件、设备无关软件、中断处理程序、设备驱动程序", "C．用户级I/O软件、设备驱动程序、设备无关软件、中断处理程序", "D．用户级I/O软件、中断处理程序、设备无关软件、设备驱动程序"], ans: "A" },
+      { q: "23可用于磁盘移臂调度的算法是", opt: ["A．最短计算时间优先", "B．电梯算法", "C．时间片轮转", "D．响应比高者优先"], ans: "B" },
+      { q: "25磁盘移臂调度兼顾寻道时间与臂方向不频繁改变的是", opt: ["A．先来先服务", "B．最短寻找时间优先", "C．电梯调度", "D．优先级高者优先"], ans: "C" },
+      { q: "26磁盘移臂调度目的缩短（）时间", opt: ["A．查找定位时间", "B．搜索延迟时间", "C．数据传递时间", "D．启动时间"], ans: "A" },
+      { q: "1逻辑文件组织结构由（）确定", opt: ["A．操作系统", "B．存储容量", "C．用户", "D．文件长度"], ans: "C" },
+      { q: "3文件系统与（）密切相关共同管理文件", opt: ["A．处理器管理", "B．存储管理", "C．设备管理", "D．作业管理"], ans: "C" },
+      { q: "4记录式文件，OS存取最小单位是", opt: ["A．字符", "B．数据项", "C．记录", "D．文件"], ans: "C" },
+      { q: "6属于逻辑结构的文件是", opt: ["A．连续文件", "B．系统文件", "C．目录文件", "D．流式文件"], ans: "D" },
+      { q: "8文件组织结构说法错误的是", opt: ["A．分逻辑文件与物理文件", "B．逻辑文件分流式、记录式", "C．磁带可用顺序或链接结构", "D．磁盘支持顺序、链接、索引结构"], ans: "C" },
+      { q: "11按物理结构文件分为", opt: ["A．数据、命令、文本文件", "B．命令、库、索引文件", "C．连续、链式、索引文件", "D．输入、输出、随机文件"], ans: "C" },
+      { q: "13物理结构中不利于文件动态增长的是", opt: ["A．顺序", "B．链接", "C．索引", "D．Hash"], ans: "A" },
+      { q: "20文件管理正确叙述是", opt: ["A．二级目录不同用户不能同名文件", "B．逻辑记录块大小必须一致", "C．文件系统核心是按名存取", "D．一级目录不同用户可同名"], ans: "C" },
+      { q: "22允许多用户同名文件一般用（）实现按名存取", opt: ["A．重名翻译机构", "B．建立索引表", "C．建立指针", "D．多级目录结构"], ans: "D" },
+      { q: "29设置当前工作目录主要目的", opt: ["A．节省外存空间", "B．节省内存空间", "C．加快文件检索速度", "D．加快读写速度"], ans: "C" },
+      { q: "30多级目录错误说法", opt: ["A．便于分类", "B．查找快", "C．同一子目录可建同名文件", "D．支持文件共享"], ans: "C" },
+      { q: "37位示图用于", opt: ["A．目录查找", "B．磁盘空间管理", "C．内存共享", "D．文件保护保密"], ans: "B" },
+      { q: "6系统调用通过（）进入操作系统", opt: ["A．系统中断", "B．外部中断", "C．访管中断", "D．I/O中断"], ans: "C" },
+      { q: "8用户程序请求OS服务依靠", opt: ["A．子程序调用指令", "B．访管指令", "C．条件转移指令", "D．以上三种都可以"], ans: "B" },
+      { q: "14现代OS缓冲技术主要目的", opt: ["A．改善编程环境", "B．提高CPU速度", "C．提升CPU与设备并行度", "D．设备无关性"], ans: "C" },
+      { q: "20记录式文件OS存取最小单位", opt: ["A.字符", "B.数据项", "C.记录", "D.文件"], ans: "C" }
+    ];
+
+    // 全局变量
+    let pool = [];
+    let curIdx = 0;
+    let rightNum = 0;
+    let errorList = [];
+    let userSelect = "";
+    const qText = document.getElementById("qText");
+    const optBox = document.getElementById("optBox");
+    const tipBox = document.getElementById("tipBox");
+    const curNumDom = document.getElementById("curNum");
+    const rightCntDom = document.getElementById("rightCnt");
+    const submitBtn = document.getElementById("submitBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const errorBox = document.getElementById("errorBox");
+    const errorListDom = document.getElementById("errorList");
+    const restartBtn = document.getElementById("restartBtn");
+
+    // 洗牌算法随机抽取30题
+    function initPaper() {
+      const arr = [...allQuestion];
+      // 打乱数组
+      for (let i = arr.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      pool = arr.slice(0, 30);
+      curIdx = 0;
+      rightNum = 0;
+      errorList = [];
+      rightCntDom.innerText = rightNum;
+      errorBox.style.display = "none";
+      renderQuestion();
+    }
+
+    // 渲染当前题目
+    function renderQuestion() {
+      tipBox.style.display = "none";
+      tipBox.className = "result-tip";
+      nextBtn.disabled = true;
+      userSelect = "";
+      curNumDom.innerText = curIdx + 1;
+      const item = pool[curIdx];
+      qText.innerText = `${curIdx + 1}、${item.q}`;
+      optBox.innerHTML = "";
+      item.opt.forEach((str, index) => {
+        const div = document.createElement("div");
+        div.className = "opt-item";
+        div.innerText = str;
+        div.dataset.ans = str[0];
+        div.onclick = () => {
+          document.querySelectorAll(".opt-item").forEach(d => d.classList.remove("selected"));
+          div.classList.add("selected");
+          userSelect = div.dataset.ans;
+        }
+        optBox.appendChild(div);
+      })
+    }
+
+    // 提交答案
+    submitBtn.onclick = function () {
+      if (!userSelect) {
+        alert("请先选择一个选项！");
+        return;
+      }
+      const nowQ = pool[curIdx];
+      tipBox.style.display = "block";
+      if (userSelect === nowQ.ans) {
+        tipBox.className = "result-tip right";
+        tipBox.innerText = `✅ 回答正确！标准答案：${nowQ.ans}`;
+        rightNum++;
+        rightCntDom.innerText = rightNum;
+      } else {
+        tipBox.className = "result-tip wrong";
+        tipBox.innerText = `❌ 回答错误！你的答案：${userSelect}，标准答案：${nowQ.ans}`;
+        errorList.push({
+          no: curIdx + 1,
+          question: nowQ.q,
+          myAns: userSelect,
+          trueAns: nowQ.ans
+        })
+      }
+      nextBtn.disabled = false;
+    }
+
+    // 下一题
+    nextBtn.onclick = function () {
+      curIdx++;
+      if (curIdx >= pool.length) {
+        showErrorBook();
+        return;
+      }
+      renderQuestion();
+    }
+
+    // 展示错题本
+    function showErrorBook() {
+      errorBox.style.display = "block";
+      errorListDom.innerHTML = "";
+      if (errorList.length === 0) {
+        errorListDom.innerHTML = "<p>🎉 恭喜！本次30道题目全部答对，没有错题！</p>";
+        return;
+      }
+      errorList.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "error-item";
+        div.innerHTML = `
+        <p>第${item.no}题：${item.question}</p>
+        <p>你的答案：${item.myAns} &nbsp;&nbsp; 正确答案：${item.trueAns}</p>
+        `;
+        errorListDom.appendChild(div);
+      })
+    }
+
+    // 重新开始
+    restartBtn.onclick = initPaper;
+
+    // 页面加载初始化
+    window.onload = initPaper;
+  </script>
+</body>
+
+</html>
